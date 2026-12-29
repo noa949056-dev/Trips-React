@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  Card,
+  CardContent,
+  Typography,
+  Chip,
+  Button,
+  CircularProgress,
+  Alert,
+  Stack,
+} from '@mui/material';
 
 const API_BASE = 'https://adi-teacher-api.onrender.com';
 
@@ -48,67 +58,64 @@ export default function SiteDetails() {
   }, [id]);
 
   if (loading) {
-    return <div className="state-box">⏳ טוען...</div>;
+    return (
+      <>
+        <title>טוען... - מדריך טיולים</title>
+        <Stack direction="row" spacing={2} alignItems="center" sx={{ py: 4 }}>
+          <CircularProgress size={28} />
+          <Typography>טוען...</Typography>
+        </Stack>
+      </>
+    );
   }
 
   if (notFound) {
     return (
-      <div className="state-box">
-        <p style={{ fontSize: '1.3rem', marginBottom: '16px' }}>🗺️ האתר לא נמצא</p>
-        <Link to="/sites" className="btn btn-primary">
+      <>
+        <title>האתר לא נמצא - מדריך טיולים</title>
+        <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }}>
+          האתר לא נמצא
+        </Alert>
+        <Button component={Link} to="/sites" variant="contained" sx={{ bgcolor: '#1b4332' }}>
           חזרה לרשימת האתרים
-        </Link>
-      </div>
+        </Button>
+      </>
     );
   }
 
   if (error) {
-    return <div className="state-box error">⚠️ הטעינה נכשלה</div>;
+    return (
+      <>
+        <title>שגיאה - מדריך טיולים</title>
+        <Alert severity="error" sx={{ borderRadius: 2 }}>
+          הטעינה נכשלה
+        </Alert>
+      </>
+    );
   }
 
   return (
-    <article
-      style={{
-        background: 'var(--surface)',
-        borderRadius: '24px',
-        padding: '40px',
-        maxWidth: '760px',
-        margin: '0 auto',
-        boxShadow: 'var(--shadow)',
-        border: '1px solid var(--border)',
-      }}
-    >
-      <span
-        style={{
-          display: 'inline-block',
-          background: '#e6f4ea',
-          color: 'var(--primary)',
-          padding: '6px 14px',
-          borderRadius: '999px',
-          fontSize: '0.9rem',
-          fontWeight: 600,
-          marginBottom: '16px',
-        }}
-      >
-        📍 אזור: {site.area}
-      </span>
+    <>
+      <title>{`${site.name} - מדריך טיולים`}</title>
 
-      <h1 style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '16px' }}>
-        {site.name}
-      </h1>
+      <Card elevation={3} sx={{ borderRadius: 4, p: 2 }}>
+        <CardContent>
+          <Chip
+            label={`אזור: ${site.area}`}
+            sx={{ mb: 2, bgcolor: '#e6f4ea', color: '#1b4332', fontWeight: 600 }}
+          />
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#1b4332', mb: 2 }}>
+            {site.name}
+          </Typography>
+          <Typography variant="body1" sx={{ fontSize: '1.1rem', lineHeight: 1.8, color: 'text.secondary', mb: 4 }}>
+            {site.description}
+          </Typography>
 
-      <p style={{ fontSize: '1.15rem', color: 'var(--muted)', lineHeight: 1.8, marginBottom: '32px' }}>
-        {site.description}
-      </p>
-
-      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-        <button onClick={() => navigate(-1)} className="btn btn-ghost">
-          → חזרה
-        </button>
-        <Link to="/sites" className="btn btn-primary">
-          לכל האתרים
-        </Link>
-      </div>
-    </article>
+          <Button variant="outlined" onClick={() => navigate(-1)}>
+            חזרה
+          </Button>
+        </CardContent>
+      </Card>
+    </>
   );
 }

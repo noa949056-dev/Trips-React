@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Box,
+  Typography,
+  TextField,
+  Button,
+  Card,
+  CardContent,
+  CardActionArea,
+  Chip,
+  CircularProgress,
+  Alert,
+  Stack,
+} from '@mui/material';
 
 const API_BASE = 'https://adi-teacher-api.onrender.com';
 
@@ -11,7 +24,7 @@ export default function Sites() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const query = searchParams.get('q') || '';
+  const q = searchParams.get('q') || '';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,8 +54,11 @@ export default function Sites() {
     return () => controller.abort();
   }, []);
 
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const value = (formData.get('q') || '').toString().trim();
+
     if (value) {
       setSearchParams({ q: value });
     } else {
@@ -57,128 +73,91 @@ export default function Sites() {
   };
 
   const filteredSites = sites.filter((site) =>
-    site.name.toLowerCase().includes(query.trim().toLowerCase())
+    site.name.toLowerCase().includes(q.trim().toLowerCase())
   );
 
-  if (loading) {
-    return <div className="state-box">⏳ טוען את האתרים... (בבקשה ראשונה זה יכול לקחת עד דקה)</div>;
-  }
-
-  if (error) {
-    return <div className="state-box error">⚠️ הטעינה נכשלה</div>;
-  }
-
   return (
-    <div>
-      <div style={{ marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '6px' }}>
-          אתרי טיול מומלצים
-        </h1>
-        <p style={{ color: 'var(--muted)' }}>
-          נמצאו {filteredSites.length} אתרים מתוך {sites.length}
-        </p>
-      </div>
+    <>
+      <title>כל האתרים - מדריך טיולים</title>
 
-      {/* סרגל חיפוש + אתר אקראי */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '12px',
-          marginBottom: '32px',
-          background: 'var(--surface)',
-          padding: '14px',
-          borderRadius: '16px',
-          boxShadow: 'var(--shadow)',
-        }}
-      >
-        <input
-          type="text"
-          placeholder="חפש לפי שם אתר (למשל: עין גדי)..."
-          value={query}
-          onChange={handleSearchChange}
-          style={{
-            flex: 1,
-            minWidth: '220px',
-            padding: '12px 16px',
-            borderRadius: '12px',
-            border: '1.5px solid var(--border)',
-            fontFamily: 'inherit',
-            fontSize: '1rem',
-            outline: 'none',
-            background: '#f9fafb',
-          }}
-        />
-        <button
-          onClick={handleRandomSite}
-          disabled={sites.length === 0}
-          className="btn btn-accent"
-        >
-          🎲 אתר אקראי
-        </button>
-      </div>
+      <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#1b4332', mb: 3 }}>
+        כל האתרים
+      </Typography>
 
-      {/* כרטיסיות */}
-      {filteredSites.length === 0 ? (
-        <div className="state-box">🔍 לא נמצאו אתרים</div>
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '20px',
-          }}
-        >
-          {filteredSites.map((site) => (
-            <Link
-              key={site.id}
-              to={`/sites/${site.id}`}
-              className="site-card"
-              style={{
-                background: 'var(--surface)',
-                borderRadius: 'var(--radius)',
-                padding: '24px',
-                boxShadow: 'var(--shadow)',
-                border: '1px solid var(--border)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
-                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.boxShadow = 'var(--shadow-hover)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = 'var(--shadow)';
+      {loading && (
+        <Stack direction="row" spacing={2} alignItems="center" sx={{ py: 4 }}>
+          <CircularProgress size={28} />
+          <Typography>טוען...</Typography>
+        </Stack>
+      )}
+
+      {!loading && error && (
+        <Alert severity="error" sx={{ borderRadius: 2 }}>
+          הטעינה נכשלה
+        </Alert>
+      )}
+
+      {!loading && !error && (
+        <>
+          <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 4 }}
+          >
+            <TextField
+              key={q}
+              name="q"
+              defaultValue={q}
+              placeholder="חיפוש לפי שם אתר..."
+              size="small"
+              sx={{ flex: 1, minWidth: 220, bgcolor: 'white' }}
+            />
+            <Button type="submit" variant="contained" sx={{ bgcolor: '#1b4332' }}>
+              חיפוש
+            </Button>
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={handleRandomSite}
+              disabled={sites.length === 0}
+              sx={{ borderColor: '#d97706', color: '#d97706' }}
+            >
+              אתר אקראי
+            </Button>
+          </Box>
+
+          {filteredSites.length === 0 ? (
+            <Alert severity="info" sx={{ borderRadius: 2 }}>
+              לא נמצאו אתרים
+            </Alert>
+          ) : (
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
+                gap: 2.5,
               }}
             >
-              <span
-                style={{
-                  alignSelf: 'flex-start',
-                  background: '#e6f4ea',
-                  color: 'var(--primary)',
-                  padding: '4px 12px',
-                  borderRadius: '999px',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                }}
-              >
-                📍 {site.area}
-              </span>
-
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--text)' }}>
-                {site.name}
-              </h2>
-
-              <span style={{ marginTop: 'auto', color: 'var(--primary-light)', fontWeight: 600, fontSize: '0.95rem' }}>
-                לפרטים נוספים ←
-              </span>
-            </Link>
-          ))}
-        </div>
+              {filteredSites.map((site) => (
+                <Card key={site.id} elevation={2} sx={{ borderRadius: 3 }}>
+                  <CardActionArea component={Link} to={`/sites/${site.id}`} sx={{ height: '100%' }}>
+                    <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      <Chip
+                        label={site.area}
+                        size="small"
+                        sx={{ alignSelf: 'flex-start', bgcolor: '#e6f4ea', color: '#1b4332', fontWeight: 600 }}
+                      />
+                      <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                        {site.name}
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              ))}
+            </Box>
+          )}
+        </>
       )}
-    </div>
+    </>
   );
 }
